@@ -140,15 +140,38 @@ walkaddr(pagetable_t pagetable, uint64 va)
   return pa;
 }
 
-
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
-void
-vmprint(pagetable_t pagetable) {
-  // your code here
+
+static void
+vmprint_level_walker(pagetable_t pagetable, int level, uint64 base)
+{
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+
+    if(pte & PTE_V){
+      uint64 pa = PTE2PA(pte);
+      uint64 va = base | ((uint64)i << (12 + 9 * level));
+
+      for(int j = 0; j < 3 - level; j++)
+        printf(" ..");
+
+      printf("%p: pte %p pa %p\n",(void*)va, (void*)pte, (void*)pa);
+
+      if(level > 0 && (pte & (PTE_R | PTE_W | PTE_X)) == 0)
+        vmprint_level_walker((pagetable_t)pa, level - 1, va);
+    }
+  }
 }
+
+void
+vmprint(pagetable_t pagetable)
+{
+  // your code here
+  printf("page table %p\n", (void*)pagetable);
+  vmprint_level_walker(pagetable, 2, 0);
+}
+
 #endif
-
-
 
 // add a mapping to the kernel page table.
 // only used when booting.
