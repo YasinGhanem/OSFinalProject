@@ -143,6 +143,7 @@ walkaddr(pagetable_t pagetable, uint64 va)
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 
 static void
+//make helper function
 vmprint_level_walker(pagetable_t pagetable, int level, uint64 base)
 {
   for(int i = 0; i < 512; i++){
