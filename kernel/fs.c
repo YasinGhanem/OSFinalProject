@@ -490,6 +490,8 @@ bmap(struct inode *ip, uint bn)
 
 // Truncate inode (discard contents).
 // Caller must hold ip->lock.
+
+// fixing yasin's freeing disk block code error
 void
 itrunc(struct inode *ip)
 {
